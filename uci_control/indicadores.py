@@ -48,8 +48,9 @@ def calcular(resultado: ResultadoConciliacion) -> dict:
         # Censo incoherente (R18 crítica): la ocupación no se calcula hasta revisarlo en ORBIT.
         "censo_coherente": coherente,
         "ocupacion_pct": round(100 * len(ocupadas) / len(en_censo), 1) if en_censo and coherente else None,
-        "capacidad_configurada": config.CAMAS_UCI_TOTAL,
-        "capacidad_confirmada": config.CAPACIDAD_CONFIRMADA,
+        "capacidad_configurada": config.capacidad(resultado.fecha)["camas"],
+        "capacidad_confirmada": config.capacidad(resultado.fecha)["confirmada"],
+        "capacidad_fuente": config.capacidad(resultado.fecha)["fuente"],
         "camas_con_entrega": sum(1 for e in ocupadas if e.entrega),
         "condicion": {c.value: condiciones.get(c.value, 0) for c in Condicion},
         "condicion_piso_pct": round(100 * n_piso / len(ocupadas), 1) if ocupadas else None,

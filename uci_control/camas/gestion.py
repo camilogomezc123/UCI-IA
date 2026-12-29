@@ -67,7 +67,7 @@ def _pronostico(fecha: date, pacientes: list[PacienteTablero], dias_uci: list[in
     hoy = [pp.probabilidad_egreso_aprendida for pp in plan]
     egreso_hoy = np.array(hoy, dtype=float) if all(v is not None for v in hoy) else None
     llegadas = h.llegadas(fecha, modelo.llegadas)
-    return [asdict(d) for d in pronosticar_tablero(modelo, filas, fecha, llegadas, camas_totales or config.CAMAS_UCI_TOTAL,
+    return [asdict(d) for d in pronosticar_tablero(modelo, filas, fecha, llegadas, camas_totales or config.capacidad(fecha)["camas"],
                                                    egreso_hoy=egreso_hoy)]
 
 

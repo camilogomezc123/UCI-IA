@@ -78,3 +78,21 @@ def test_informe_con_censo_incoherente_no_muestra_ocupacion(dia, monkeypatch):
     assert inf.indicadores["ocupacion_pct"] is None
     assert "incoherente" in inf.resumen
     assert any(p["accion"].startswith("Revisar el censo") for p in inf.prioridades)
+
+
+def test_capacidad_por_vigencia():
+    from datetime import date
+
+    antes = config.capacidad(date(2026, 11, 30))
+    assert antes["camas"] == config.CAMAS_UCI_TOTAL and antes["confirmada"] is False
+    desde = config.capacidad(date(2026, 12, 1))
+    assert desde["camas"] == 74 and desde["confirmada"] is True
+
+
+def test_en_diciembre_75_pacientes_es_censo_incoherente():
+    from datetime import date
+
+    dic = date(2026, 12, 29)
+    censo = [RegistroOrbit(cama=f"C{i}", unidad="GENERAL", fecha=dic, ocupada=True) for i in range(75)]
+    assert calcular(conciliar(dic, censo, [], []))["censo_coherente"] is False
+    assert calcular(conciliar(dic, censo[:74], [], []))["censo_coherente"] is True

@@ -28,7 +28,7 @@ class PendienteInstitucional:
 
 
 PENDIENTES_INSTITUCIONALES: list[PendienteInstitucional] = [
-    PendienteInstitucional("P01", "Capacidad", "¿Cuántas camas están habilitadas, en total y por unidad? Las fuentes dan 66, 68 y 74.", "Coordinación médica"),
+    PendienteInstitucional("P01", "Capacidad por unidad", "El total es 74 camas desde diciembre de 2026 (confirmado por la coordinación). Falta cuántas tiene cada unidad, y la capacidad de meses anteriores (las fuentes daban 66 y 68).", "Coordinación médica"),
     PendienteInstitucional("P02", "Meta de estancia media", "¿La meta es 5 a 6 días o 5 a 7? La presentación y la ficha de indicadores no coinciden.", "Coordinación médica / Calidad"),
     PendienteInstitucional("P03", "Cifras financieras", "Las cifras de referencia vienen de informes previos y no se han verificado en la fuente (SIIS, Finanzas).", "Finanzas"),
     PendienteInstitucional("P04", "Periodo de productividad", "El periodo de la productividad por cargos no está confirmado: el filtro de fechas del reporte salió vacío.", "Facturación / Sistemas"),
@@ -57,14 +57,17 @@ def fuentes_del_dia(fecha: date, censo: list[RegistroOrbit], entregas: list[Entr
     ]
 
 
-def datos_por_confirmar(fuentes: list[dict]) -> list[str]:
+def datos_por_confirmar(fuentes: list[dict], fecha: date | None = None) -> list[str]:
     """Lo que el informe de hoy no puede afirmar, en frases para el coordinador."""
     l = []
     for f in fuentes:
         if not f["registros"]:
             l.append(f"{f['fuente']}: no llegó. Las cifras que dependen de ella quedan sin calcular, no en cero.")
-    if not config.CAPACIDAD_CONFIRMADA:
-        l.append(f"Capacidad: se usan {config.CAMAS_UCI_TOTAL} camas, pero el número no está confirmado (P01).")
+    cap = config.capacidad(fecha)
+    if not cap["confirmada"]:
+        l.append(f"Capacidad: se usan {cap['camas']} camas, pero el número no está confirmado (P01).")
+    elif not config.CAMAS_POR_UNIDAD:
+        l.append(f"Capacidad por unidad: el total ({cap['camas']} camas) está confirmado, la distribución por unidad no (P01).")
     if not config.PARAMETROS_INSTITUCIONALES:
         l.append("Cifras en pesos: son ilustrativas. Las institucionales se cargan con UCI_PARAMETROS (P03).")
     return l

@@ -84,7 +84,7 @@ def nivel_escalamiento(ocupacion: float, brecha: float, bloqueadas_pct: float) -
 def plan_del_dia(fecha: date, pacientes: list[PacientePlan], camas_totales: int | None = None,
                  demanda_esperada: float | None = None, flujo: dict | None = None,
                  ocupacion_7d: list[dict] | None = None, fuente_egresos: str = "criterios de alta") -> PlanCamas:
-    total = camas_totales or config.CAMAS_UCI_TOTAL
+    total = camas_totales or config.capacidad(fecha)["camas"]
     ocupadas = len(pacientes)
     libres = max(total - ocupadas, 0)
     reglas = round(sum(p.probabilidad_egreso_hoy for p in pacientes), 1)

@@ -147,7 +147,7 @@ class Orquestador:
         ind = indicadores.calcular(resultado)
         base = priorizar(resultado)
         fuentes = fuentes_del_dia(fecha, censo, entregas, cargos)
-        ind["datos_por_confirmar"] = datos_por_confirmar(fuentes)
+        ind["datos_por_confirmar"] = datos_por_confirmar(fuentes, fecha)
         informe = self._informe(fecha, ind, resultado, base)
         informe.fuentes = fuentes
         informe.datos_por_confirmar = ind["datos_por_confirmar"]

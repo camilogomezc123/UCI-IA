@@ -43,18 +43,19 @@ def revisar_censo(censo: list[RegistroOrbit], fecha: date) -> list[Discrepancia]
             ))
 
     total = sum(ocupadas.values())
-    if total > config.CAMAS_UCI_TOTAL:
-        if config.CAPACIDAD_CONFIRMADA:
+    cap = config.capacidad(fecha)
+    if total > cap["camas"]:
+        if cap["confirmada"]:
             hallazgos.append(Discrepancia(
                 regla="R18", titulo="Censo incoherente con la capacidad total", severidad=Severidad.CRITICA,
                 categoria=Categoria.DATOS, fuentes=["orbit", "parametros"],
-                detalle=f"{total} pacientes ocupando {config.CAMAS_UCI_TOTAL} camas habilitadas. La ocupación no se calcula hasta revisar el censo.",
+                detalle=f"{total} pacientes ocupando {cap['camas']} camas habilitadas. La ocupación no se calcula hasta revisar el censo.",
             ))
         else:
             hallazgos.append(Discrepancia(
                 regla="R18", titulo="El censo supera la capacidad configurada, que no está confirmada", severidad=Severidad.MEDIA,
                 categoria=Categoria.DATOS, fuentes=["orbit", "parametros"],
-                detalle=(f"ORBIT trae {total} camas ocupadas y la capacidad configurada es {config.CAMAS_UCI_TOTAL}. "
+                detalle=(f"ORBIT trae {total} camas ocupadas y la capacidad configurada es {cap['camas']}. "
                          "Confirmar cuántas camas están habilitadas antes de usar la ocupación."),
             ))
     return hallazgos

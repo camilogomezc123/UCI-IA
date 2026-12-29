@@ -48,13 +48,16 @@ DIAS_VMI_TRAQUEOSTOMIA = 10
 DIAS_ESTANCIA_PROLONGADA = 14
 
 # Gestión de camas (ilustrativos; los reales por UCI_PARAMETROS).
-# La capacidad NO está confirmada: las fuentes revisadas dan 66 (caso de negocio de ICU
-# Liberation), 68 operativas (Torre) y 74 (censo de ORBIT e inventario). Hasta que la
-# coordinación la confirme, el informe la muestra como dato por confirmar y el censo que la
-# supere se señala, no se corrige. Ver docs/BASE_CONOCIMIENTO.md.
+# Capacidad por vigencia. Antes de la primera vigencia se usa CAMAS_UCI_TOTAL, que NO está
+# confirmada (las fuentes de 2026 daban 66, 68 y 74). Las fechas anteriores a una vigencia no
+# se recalculan con ella. Ver docs/BASE_CONOCIMIENTO.md (P01).
 CAMAS_UCI_TOTAL = 66
 CAPACIDAD_CONFIRMADA = False
-FUENTE_CAPACIDAD = ""  # p. ej. "Resolución de habilitación, corte 2027-01"
+FUENTE_CAPACIDAD = ""
+CAPACIDAD_VIGENCIAS: list = [
+    {"desde": "2026-12-01", "camas": 74, "confirmada": True,
+     "fuente": "Coordinación médica, 29/12/2026: 74 camas desde diciembre de 2026"},
+]
 # Camas habilitadas por unidad, {"TORRE B": 20, ...}. Vacío = sin dato (no se valida por unidad).
 CAMAS_POR_UNIDAD: dict = {}
 SOLICITUDES_CAMA_DIA = 14.0  # demanda media diaria de solicitudes de cama UCI
@@ -63,6 +66,20 @@ DIAS_PACIENTE_ESTANCADO = 7  # "stranded" (NHS)
 DIAS_PACIENTE_MUY_ESTANCADO = 21  # "super-stranded" (NHS)
 SWIFT_UMBRAL_ALTO = 15  # riesgo alto de reingreso a UCI; ajustar con datos locales
 HORA_LIMITE_EGRESO = 16  # egresos después de esta hora se asocian a más mortalidad y reingreso
+
+
+def capacidad(fecha=None) -> dict:
+    """Camas habilitadas vigentes en `fecha`: {"camas", "confirmada", "fuente", "desde"}."""
+    from datetime import date
+
+    vigente = {"camas": CAMAS_UCI_TOTAL, "confirmada": CAPACIDAD_CONFIRMADA, "fuente": FUENTE_CAPACIDAD, "desde": None}
+    if fecha is None:
+        fecha = date.today()
+    for v in sorted(CAPACIDAD_VIGENCIAS, key=lambda v: v["desde"]):
+        if date.fromisoformat(v["desde"]) <= fecha:
+            vigente = {"camas": int(v["camas"]), "confirmada": bool(v.get("confirmada")),
+                       "fuente": v.get("fuente", ""), "desde": v["desde"]}
+    return vigente
 
 
 # Verdadero cuando las cifras salen del JSON institucional y no de los valores ilustrativos.
