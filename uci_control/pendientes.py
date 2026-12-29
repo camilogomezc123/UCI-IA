@@ -28,7 +28,7 @@ class PendienteInstitucional:
 
 
 PENDIENTES_INSTITUCIONALES: list[PendienteInstitucional] = [
-    PendienteInstitucional("P01", "Capacidad por unidad", "El total es 74 camas desde diciembre de 2026 (confirmado por la coordinación). Falta cuántas tiene cada unidad, y la capacidad de meses anteriores (las fuentes daban 66 y 68).", "Coordinación médica"),
+    PendienteInstitucional("P01", "Capacidad anterior a diciembre", "Desde diciembre de 2026 son 74 camas con su reparto por unidad (confirmado). Falta la capacidad de los meses anteriores: las fuentes daban 66 y 68.", "Coordinación médica"),
     PendienteInstitucional("P02", "Meta de estancia media", "¿La meta es 5 a 6 días o 5 a 7? La presentación y la ficha de indicadores no coinciden.", "Coordinación médica / Calidad"),
     PendienteInstitucional("P03", "Cifras financieras", "Las cifras de referencia vienen de informes previos y no se han verificado en la fuente (SIIS, Finanzas).", "Finanzas"),
     PendienteInstitucional("P04", "Periodo de productividad", "El periodo de la productividad por cargos no está confirmado: el filtro de fechas del reporte salió vacío.", "Facturación / Sistemas"),
@@ -66,7 +66,7 @@ def datos_por_confirmar(fuentes: list[dict], fecha: date | None = None) -> list[
     cap = config.capacidad(fecha)
     if not cap["confirmada"]:
         l.append(f"Capacidad: se usan {cap['camas']} camas, pero el número no está confirmado (P01).")
-    elif not config.CAMAS_POR_UNIDAD:
+    elif not cap["por_unidad"]:
         l.append(f"Capacidad por unidad: el total ({cap['camas']} camas) está confirmado, la distribución por unidad no (P01).")
     if not config.PARAMETROS_INSTITUCIONALES:
         l.append("Cifras en pesos: son ilustrativas. Las institucionales se cargan con UCI_PARAMETROS (P03).")

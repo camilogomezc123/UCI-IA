@@ -16,7 +16,12 @@ from .modelos import Categoria, Discrepancia, RegistroOrbit, Severidad
 
 
 def _norm(unidad: str) -> str:
-    return " ".join((unidad or "").upper().split())
+    """Mayúsculas, sin tildes y sin prefijos como «UCI»: «UCI Quirúrgica» y «QUIRURGICA» son la misma unidad."""
+    import unicodedata
+
+    t = unicodedata.normalize("NFKD", unidad or "").encode("ascii", "ignore").decode().upper()
+    palabras = [p for p in t.replace("-", " ").split() if p not in ("UCI", "UNIDAD", "DE", "ADULTOS")]
+    return " ".join(palabras) or t.strip()
 
 
 def revisar_censo(censo: list[RegistroOrbit], fecha: date) -> list[Discrepancia]:
@@ -32,7 +37,8 @@ def revisar_censo(censo: list[RegistroOrbit], fecha: date) -> list[Discrepancia]
             ))
 
     ocupadas = Counter(_norm(r.unidad) for r in del_dia if r.ocupada)
-    capacidad = {_norm(u): int(n) for u, n in (config.CAMAS_POR_UNIDAD or {}).items()}
+    cap = config.capacidad(fecha)
+    capacidad = {_norm(u): int(n) for u, n in cap["por_unidad"].items()}
     for unidad, n in sorted(ocupadas.items()):
         tope = capacidad.get(unidad)
         if tope is not None and n > tope:
@@ -43,7 +49,6 @@ def revisar_censo(censo: list[RegistroOrbit], fecha: date) -> list[Discrepancia]
             ))
 
     total = sum(ocupadas.values())
-    cap = config.capacidad(fecha)
     if total > cap["camas"]:
         if cap["confirmada"]:
             hallazgos.append(Discrepancia(

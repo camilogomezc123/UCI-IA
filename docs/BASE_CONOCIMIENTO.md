@@ -26,7 +26,7 @@ Aquí no hay cifras institucionales, nombres de personas ni datos de pacientes. 
 | Subagente | Módulo actual | Qué falta |
 |---|---|---|
 | Orquestador | `orquestador.py`, `diario.py` | Nada estructural |
-| Ocupación | `camas/`, `prediccion/ocupacion.py`, `coherencia.py` | Camas por unidad (P01). El modelo de ocupación se entrena con una sola capacidad para todo el periodo (`--camas-totales`) |
+| Ocupación | `camas/`, `prediccion/ocupacion.py`, `coherencia.py` | Capacidad antes de diciembre de 2026 (P01). El modelo de ocupación se entrena con una sola capacidad para todo el periodo (`--camas-totales`) |
 | Egresos | `camas/` (criterios de alta, barreras, plan del día) | Línea base de demoras de egreso para medir la meta |
 | Calidad | `conciliacion/` (R01 a R18) | Indicadores de adherencia (ICU Liberation, Código Sepsis) y CAM (P06) |
 | Financiero | `conectores/costos.py`, `indicadores.py` | Productividad, ingreso reconocido, recaudo y presupuesto no tienen conector. Hoy solo se leen cargos |
@@ -40,7 +40,7 @@ El agente no los resuelve: los lista. Los de la tabla están en `PENDIENTES_INST
 
 | Id | Tema | Qué hay que confirmar | Quién |
 |---|---|---|---|
-| P01 | Capacidad por unidad | **Total resuelto**: 74 camas desde diciembre de 2026, confirmado por la coordinación el 29/12/2026 (`CAPACIDAD_VIGENCIAS`). Falta la distribución por unidad y la capacidad de meses anteriores (las fuentes daban 66 y 68; antes de diciembre el código sigue con 66 «por confirmar») | Coordinación médica |
+| P01 | Capacidad anterior a diciembre | **Resuelto desde diciembre de 2026**: 74 camas, confirmado por la coordinación el 29/12/2026, con este reparto: Torre B 20, General 11, Torre C 8, Neurovascular 8, Quirúrgica 8, Cardiovascular 7, Respiratoria 6 y UCIN 6 (`CAPACIDAD_VIGENCIAS`). Falta la capacidad de los meses anteriores (las fuentes daban 66 y 68); antes de diciembre el código sigue con 66 «por confirmar» | Coordinación médica |
 | P02 | Meta de estancia media | 5 a 6 días o 5 a 7 | Coordinación / Calidad |
 | P03 | Cifras financieras | Las de referencia no están verificadas en la fuente; en el repositorio son ilustrativas | Finanzas |
 | P04 | Periodo de productividad | El filtro de fechas del reporte salió vacío | Facturación / Sistemas |
@@ -53,16 +53,16 @@ Otras contradicciones del resumen que no afectan el código hoy: número de cons
 
 ## Capacidad por vigencia
 
-`config.capacidad(fecha)` da las camas habilitadas vigentes en cada fecha. Desde el 1 de diciembre de 2026 son 74, confirmadas; antes se usa `CAMAS_UCI_TOTAL` (66), sin confirmar, para no cambiar los cálculos de fechas anteriores. Con capacidad confirmada, un censo que la supere es alerta crítica y la ocupación no se calcula; sin confirmar, es un aviso.
+`config.capacidad(fecha)` da las camas habilitadas vigentes en cada fecha. Desde el 1 de diciembre de 2026 son 74, confirmadas, y el censo se revisa también unidad por unidad (los nombres se comparan sin tildes ni el prefijo «UCI»); antes se usa `CAMAS_UCI_TOTAL` (66), sin confirmar, para no cambiar los cálculos de fechas anteriores. Con capacidad confirmada, un censo que la supere es alerta crítica y la ocupación no se calcula; sin confirmar, es un aviso.
 
 Un cambio de capacidad se agrega como una vigencia nueva, en `config.py` o en el JSON de `UCI_PARAMETROS`:
 
 ```json
 {
   "CAPACIDAD_VIGENCIAS": [
-    {"desde": "2026-12-01", "camas": 74, "confirmada": true, "fuente": "Coordinación médica, 29/12/2026"}
-  ],
-  "CAMAS_POR_UNIDAD": {"NOMBRE DE LA UNIDAD": 0}
+    {"desde": "2026-12-01", "camas": 74, "confirmada": true, "fuente": "Coordinación médica, 29/12/2026",
+     "por_unidad": {"TORRE B": 20, "GENERAL": 11}}
+  ]
 }
 ```
 

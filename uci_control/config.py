@@ -56,9 +56,11 @@ CAPACIDAD_CONFIRMADA = False
 FUENTE_CAPACIDAD = ""
 CAPACIDAD_VIGENCIAS: list = [
     {"desde": "2026-12-01", "camas": 74, "confirmada": True,
-     "fuente": "Coordinación médica, 29/12/2026: 74 camas desde diciembre de 2026"},
+     "fuente": "Coordinación médica, 29/12/2026: 74 camas desde diciembre de 2026",
+     "por_unidad": {"TORRE B": 20, "GENERAL": 11, "TORRE C": 8, "NEUROVASCULAR": 8,
+                    "QUIRURGICA": 8, "CARDIOVASCULAR": 7, "RESPIRATORIA": 6, "UCIN": 6}},
 ]
-# Camas habilitadas por unidad, {"TORRE B": 20, ...}. Vacío = sin dato (no se valida por unidad).
+# Camas por unidad para fechas sin vigencia que las traiga. Vacío = sin dato (no se valida por unidad).
 CAMAS_POR_UNIDAD: dict = {}
 SOLICITUDES_CAMA_DIA = 14.0  # demanda media diaria de solicitudes de cama UCI
 PROPORCION_SOLICITUDES_ADMITIBLES = 0.7  # parte de las solicitudes que termina en ingreso si hay cama
@@ -72,13 +74,15 @@ def capacidad(fecha=None) -> dict:
     """Camas habilitadas vigentes en `fecha`: {"camas", "confirmada", "fuente", "desde"}."""
     from datetime import date
 
-    vigente = {"camas": CAMAS_UCI_TOTAL, "confirmada": CAPACIDAD_CONFIRMADA, "fuente": FUENTE_CAPACIDAD, "desde": None}
+    vigente = {"camas": CAMAS_UCI_TOTAL, "confirmada": CAPACIDAD_CONFIRMADA, "fuente": FUENTE_CAPACIDAD,
+               "desde": None, "por_unidad": dict(CAMAS_POR_UNIDAD or {})}
     if fecha is None:
         fecha = date.today()
     for v in sorted(CAPACIDAD_VIGENCIAS, key=lambda v: v["desde"]):
         if date.fromisoformat(v["desde"]) <= fecha:
             vigente = {"camas": int(v["camas"]), "confirmada": bool(v.get("confirmada")),
-                       "fuente": v.get("fuente", ""), "desde": v["desde"]}
+                       "fuente": v.get("fuente", ""), "desde": v["desde"],
+                       "por_unidad": dict(v.get("por_unidad") or CAMAS_POR_UNIDAD or {})}
     return vigente
 
 

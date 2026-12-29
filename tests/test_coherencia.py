@@ -93,6 +93,21 @@ def test_en_diciembre_75_pacientes_es_censo_incoherente():
     from datetime import date
 
     dic = date(2026, 12, 29)
-    censo = [RegistroOrbit(cama=f"C{i}", unidad="GENERAL", fecha=dic, ocupada=True) for i in range(75)]
-    assert calcular(conciliar(dic, censo, [], []))["censo_coherente"] is False
-    assert calcular(conciliar(dic, censo[:74], [], []))["censo_coherente"] is True
+    censo = [RegistroOrbit(cama=f"{u}{i}", unidad=u, fecha=dic, ocupada=True)
+             for u, n in config.capacidad(dic)["por_unidad"].items() for i in range(n)]
+    assert len(censo) == 74
+    assert calcular(conciliar(dic, censo, [], []))["censo_coherente"] is True
+    extra = RegistroOrbit(cama="X1", unidad="SIN UNIDAD", fecha=dic, ocupada=True)
+    assert calcular(conciliar(dic, censo + [extra], [], []))["censo_coherente"] is False
+
+
+def test_en_diciembre_se_valida_cada_unidad():
+    from datetime import date
+
+    dic = date(2026, 12, 29)
+    assert sum(config.capacidad(dic)["por_unidad"].values()) == 74
+    censo = [RegistroOrbit(cama=f"Q{i}", unidad="UCI Quirúrgica", fecha=dic, ocupada=True) for i in range(9)]
+    resultado = conciliar(dic, censo, [], [])
+    assert any("Quirurgica: 9 pacientes ocupando 8" in d.detalle for d in resultado.discrepancias)
+    assert calcular(resultado)["censo_coherente"] is False
+    assert calcular(conciliar(dic, censo[:8], [], []))["censo_coherente"] is True
