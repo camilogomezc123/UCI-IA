@@ -68,6 +68,13 @@ DIAS_PACIENTE_ESTANCADO = 7  # "stranded" (NHS)
 DIAS_PACIENTE_MUY_ESTANCADO = 21  # "super-stranded" (NHS)
 SWIFT_UMBRAL_ALTO = 15  # riesgo alto de reingreso a UCI; ajustar con datos locales
 HORA_LIMITE_EGRESO = 16  # egresos después de esta hora se asocian a más mortalidad y reingreso
+# Lista diaria de egresos y traslados pendientes (camas/lista_egresos.py).
+DIAS_LISTA_EGRESOS = 5  # entra a la lista quien lleve más de estos días en UCI
+# Días para resolver cada causa de demora, contados desde el primer día en que aparece. Son una
+# propuesta para el comité de camas, no un acuerdo institucional: ajustar por UCI_PARAMETROS.
+PLAZOS_PROPUESTOS = True
+PLAZO_DIAS_BARRERA = {"B00": 0, "B01": 1, "B02": 1, "B03": 2, "B04": 1, "B05": 1, "B06": 2, "B07": 1, "B08": 1}
+PLAZO_DIAS_REVISION_ESTANCIA = 0  # paciente de estancia larga sin traslado pendiente: revisar en la ronda del día
 
 
 def capacidad(fecha=None) -> dict:

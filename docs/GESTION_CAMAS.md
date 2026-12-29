@@ -70,6 +70,25 @@ Los egresos esperados son la suma de la probabilidad de egreso de cada paciente:
 
 **Ocupación de los próximos 7 días** (`prediccion/ocupacion.py`, con `UCI_MODELO_OCUPACION`): probabilidad de egreso de cada paciente según los egresos de la clínica, ocupación esperada de cada mañana con su intervalo del 80% y la probabilidad de llenar la unidad. Validación y detalle: [EGRESO_DIARIO.md](EGRESO_DIARIO.md).
 
+**Lista diaria de egresos y traslados pendientes** (`camas/lista_egresos.py`): la lista de trabajo de la ronda y el comité de camas. Entran los pacientes con traslado pendiente (ORBIT con criterio de hospitalización o alta, criterios de alta del agente cumplidos o un pendiente escrito de cama en piso o remisión) y los que llevan más de 5 días en UCI (`DIAS_LISTA_EGRESOS`). De cada uno da la causa de la demora (catálogo de barreras; para la estancia larga sin traslado, "revisar el plan y registrar la fecha esperada de egreso"), el responsable como rol, desde cuándo está la causa según el historial y la fecha límite. Primero van los plazos vencidos, luego los traslados y luego la estancia más larga. Si ORBIT marca criterio de piso pero registra ventilación invasiva o vasoactivo, el paciente entra con el registro "por verificar" y el agente no propone el traslado.
+
+Plazos por causa, contados desde el primer día en que aparece (propuesta del agente, `PLAZO_DIAS_BARRERA`; la coordinación los fija por `UCI_PARAMETROS` y pone `PLAZOS_PROPUESTOS` en `false`):
+
+| Causa | Responsable | Plazo |
+|---|---|---|
+| B00 Sin barrera registrada | Médico UCI | El mismo día |
+| B01 Espera de cama en hospitalización | Gestor de camas | 1 día |
+| B02 Autorización del asegurador | Autorizaciones | 1 día |
+| B03 Remisión a otra institución | Referencia y contrarreferencia | 2 días |
+| B04 Estudio o procedimiento pendiente | Médico UCI | 1 día |
+| B05 Valoración de especialista | Coordinación médica | 1 día |
+| B06 Familia o red de apoyo | Trabajo social | 2 días |
+| B07 Habitación de aislamiento | Gestor de camas / infecciones | 1 día |
+| B08 Dispositivo que el piso debe recibir | Enfermería | 1 día |
+| E00 Estancia prolongada sin fecha esperada | Médico UCI | El mismo día |
+
+Salidas: `egresos_pendientes_AAAA-MM-DD.md` y `.csv` (punto y coma, una fila por causa y una columna `decision_equipo` vacía para diligenciar), la sección en el informe y el correo y `egresos_pendientes` en el JSON del plan. Ejemplo con el tablero sintético: [ejemplos/egresos_pendientes_sintetico_2026-10-27.md](../ejemplos/egresos_pendientes_sintetico_2026-10-27.md).
+
 ## Uso
 
 ```bash

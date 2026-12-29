@@ -57,6 +57,7 @@ class PlanCamas:
     fuente_egresos: str = "criterios de alta"  # de dónde salen los egresos esperados de la brecha
     egresos_esperados_reglas: float | None = None
     egresos_esperados_aprendido: float | None = None
+    egresos_pendientes: list[dict] = field(default_factory=list)  # lista diaria (camas/lista_egresos.py)
 
 
 NIVELES = {
