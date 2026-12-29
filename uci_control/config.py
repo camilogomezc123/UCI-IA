@@ -48,12 +48,12 @@ DIAS_VMI_TRAQUEOSTOMIA = 10
 DIAS_ESTANCIA_PROLONGADA = 14
 
 # Gestión de camas (ilustrativos; los reales por UCI_PARAMETROS).
-# Capacidad por vigencia. Antes de la primera vigencia se usa CAMAS_UCI_TOTAL, que NO está
-# confirmada (las fuentes de 2026 daban 66, 68 y 74). Las fechas anteriores a una vigencia no
-# se recalculan con ella. Ver docs/BASE_CONOCIMIENTO.md (P01).
+# Capacidad por vigencia. Antes de la primera vigencia se usa CAMAS_UCI_TOTAL: 66 camas,
+# confirmadas por la coordinación para antes de diciembre de 2026 (sin reparto por unidad).
+# Las fechas anteriores a una vigencia no se recalculan con ella. Ver docs/BASE_CONOCIMIENTO.md (P01).
 CAMAS_UCI_TOTAL = 66
-CAPACIDAD_CONFIRMADA = False
-FUENTE_CAPACIDAD = ""
+CAPACIDAD_CONFIRMADA = True
+FUENTE_CAPACIDAD = "Coordinación médica, 29/12/2026: 66 camas antes de diciembre de 2026"
 CAPACIDAD_VIGENCIAS: list = [
     {"desde": "2026-12-01", "camas": 74, "confirmada": True,
      "fuente": "Coordinación médica, 29/12/2026: 74 camas desde diciembre de 2026",

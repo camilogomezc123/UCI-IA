@@ -28,7 +28,7 @@ class PendienteInstitucional:
 
 
 PENDIENTES_INSTITUCIONALES: list[PendienteInstitucional] = [
-    PendienteInstitucional("P01", "Capacidad anterior a diciembre", "Desde diciembre de 2026 son 74 camas con su reparto por unidad (confirmado). Falta la capacidad de los meses anteriores: las fuentes daban 66 y 68.", "Coordinación médica"),
+    PendienteInstitucional("P01", "Reparto por unidad antes de diciembre", "La capacidad está confirmada: 66 camas antes de diciembre de 2026 y 74 desde diciembre, con su reparto por unidad. Falta el reparto por unidad de las 66.", "Coordinación médica"),
     PendienteInstitucional("P02", "Meta de estancia media", "¿La meta es 5 a 6 días o 5 a 7? La presentación y la ficha de indicadores no coinciden.", "Coordinación médica / Calidad"),
     PendienteInstitucional("P03", "Cifras financieras", "Las cifras de referencia vienen de informes previos y no se han verificado en la fuente (SIIS, Finanzas).", "Finanzas"),
     PendienteInstitucional("P04", "Periodo de productividad", "El periodo de la productividad por cargos no está confirmado: el filtro de fechas del reporte salió vacío.", "Facturación / Sistemas"),

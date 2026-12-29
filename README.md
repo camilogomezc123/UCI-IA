@@ -129,7 +129,7 @@ El modelo por defecto es `claude-opus-5-5` (se cambia con `UCI_MODELO_CLAUDE`). 
 
 ## Diseño previo y datos por confirmar
 
-El agente toma las reglas del diseño que se hizo antes en ChatGPT: cada dato con su fuente y corte, una fuente que no llegó nunca vale cero, el censo incoherente se rechaza (R18) y cada cifra financiera dice si es costo o facturación. La comparación, los subagentes y las contradicciones por resolver (la capacidad es de 74 camas desde diciembre de 2026, con su reparto por unidad; falta la de meses anteriores) están en [docs/BASE_CONOCIMIENTO.md](docs/BASE_CONOCIMIENTO.md).
+El agente toma las reglas del diseño que se hizo antes en ChatGPT: cada dato con su fuente y corte, una fuente que no llegó nunca vale cero, el censo incoherente se rechaza (R18) y cada cifra financiera dice si es costo o facturación. La comparación, los subagentes y las contradicciones por resolver (capacidad: 66 camas antes de diciembre de 2026 y 74 desde entonces) están en [docs/BASE_CONOCIMIENTO.md](docs/BASE_CONOCIMIENTO.md).
 
 ## Pendiente
 

@@ -84,7 +84,7 @@ def test_capacidad_por_vigencia():
     from datetime import date
 
     antes = config.capacidad(date(2026, 11, 30))
-    assert antes["camas"] == config.CAMAS_UCI_TOTAL and antes["confirmada"] is False
+    assert antes["camas"] == 66 and antes["confirmada"] is True
     desde = config.capacidad(date(2026, 12, 1))
     assert desde["camas"] == 74 and desde["confirmada"] is True
 
