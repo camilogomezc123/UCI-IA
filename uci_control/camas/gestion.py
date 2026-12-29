@@ -16,6 +16,7 @@ from .alta import evaluar_alta
 from .barreras import barreras
 from .capacidad import PacientePlan, PlanCamas, plan_del_dia
 from .historial import Historial
+from .lista_egresos import a_dict, lista_egresos
 
 
 def _acciones(estado: str, destino: str, bs: list, dias_listo: int, alertas: list[str]) -> list[str]:
@@ -106,7 +107,11 @@ def gestionar_camas(fecha: date, pacientes: list[PacienteTablero], historial: st
                 valor_dia=valor))
         flujo = h.indicadores_flujo(fecha)
         flujo["egresos_desde_el_tablero_anterior"] = len(h.egresos(fecha))
-        ocupacion = _pronostico(fecha, [p for *_, p in plan_pacientes], dias_lista, resultado, h, historial, camas_totales, entregas)
-        return plan_del_dia(fecha, resultado, camas_totales, demanda_esperada, flujo, ocupacion)
+        tablero = [p for *_, p in plan_pacientes]
+        pendientes = a_dict(lista_egresos(fecha, tablero, resultado, h))
+        ocupacion = _pronostico(fecha, tablero, dias_lista, resultado, h, historial, camas_totales, entregas)
+        plan = plan_del_dia(fecha, resultado, camas_totales, demanda_esperada, flujo, ocupacion)
+        plan.egresos_pendientes = pendientes
+        return plan
     finally:
         h.cerrar()

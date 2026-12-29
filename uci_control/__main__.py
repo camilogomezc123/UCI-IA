@@ -271,7 +271,17 @@ def main(argv: list[str] | None = None) -> int:
             for d in plan.ocupacion_7d:
                 lleno = f", {d['probabilidad_llena']:.0%}" if d["probabilidad_llena"] is not None else ""
                 print(f"  {_DIAS[d['fecha'].weekday()]} {d['fecha']:%d/%m}: {d['esperados']:.0f} ({d['p10']}-{d['p90']}{lleno})")
-        print(f"Datos: {ruta}")
+        from .camas import lista_egresos as le
+
+        fuente = f"tablero de ORBIT del {fecha:%d/%m/%Y}"
+        md = args.salida / f"egresos_pendientes_{fecha.isoformat()}.md"
+        md.write_text(le.a_markdown(plan.egresos_pendientes, fecha, fuente), encoding="utf-8")
+        hoja = le.a_csv(plan.egresos_pendientes, fecha, fuente, args.salida / f"egresos_pendientes_{fecha.isoformat()}.csv")
+        traslados = sum(i["traslado_pendiente"] for i in plan.egresos_pendientes)
+        print(f"Egresos y traslados pendientes: {len(plan.egresos_pendientes)} pacientes ({traslados} con traslado pendiente).")
+        for i in plan.egresos_pendientes:
+            print(f"  {i['cama']}: {i['dias_uci']} d en UCI; {i['causas'][0]['nombre']} -> {i['responsable']}, {i['estado_plazo'].lower()}")
+        print(f"Datos: {ruta}\nLista: {md} y {hoja}")
         return 0
 
     if args.comando == "riesgo":

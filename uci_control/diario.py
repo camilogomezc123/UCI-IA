@@ -133,6 +133,12 @@ def correr_dia(fecha: date, fuente: FuenteCorreos, salida: Path, base_seguimient
 
     nombre = f"uci_{fecha.isoformat()}"
     md = a_markdown(informe) + ("\n" + riesgo_md(pacientes).replace("# Riesgo", "## Riesgo", 1).replace("\n## ", "\n### ") if pacientes else "")
+    if plan:
+        from .camas import lista_egresos as le
+
+        fuente = f"tablero de ORBIT del {fecha:%d/%m/%Y}"
+        md += "\n" + le.a_markdown(plan.egresos_pendientes, fecha, fuente).replace("# Egresos", "## Egresos", 1).replace("\n## Q", "\n### Q").replace("\n## P", "\n### P")
+        r.archivos["egresos_pendientes"] = le.a_csv(plan.egresos_pendientes, fecha, fuente, salida / f"egresos_pendientes_{fecha.isoformat()}.csv")
     datos_informe = json.loads(a_json(informe))
     archivos = {
         "markdown": (salida / f"{nombre}.md", md),

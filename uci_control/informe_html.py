@@ -81,6 +81,16 @@ def correo(inf: InformeDiario, riesgo: list[dict], adherencia: list[dict], camas
                  escape(p["destino"]), escape(", ".join(b["nombre"] for b in p["barreras"])), escape(p["acciones"][0] if p["acciones"] else "")]
                 for p in salir]))
         partes.append('<p style="margin:6px 0 0;font-size:13px">' + " · ".join(escape(a) for a in camas["acciones_nivel"]) + "</p>")
+        pend = camas.get("egresos_pendientes") or []
+        if pend:
+            traslados = sum(i["traslado_pendiente"] for i in pend)
+            partes.append(f'<h3 style="margin:16px 0 6px">Egresos y traslados pendientes · {len(pend)} pacientes ({traslados} con traslado pendiente)</h3>')
+            partes.append(tabla(["Cama", "Días UCI", "Causa de la demora", "Responsable", "Plazo"], [
+                [escape(i["cama"]), str(i["dias_uci"]), escape(i["causas"][0]["nombre"]), escape(i["responsable"]),
+                 (f'<b style="color:#b3261e">{escape(i["estado_plazo"])}</b>' if i["estado_plazo"].startswith("Vencido") else escape(i["estado_plazo"]))]
+                for i in pend]))
+            partes.append('<p style="margin:6px 0 0;font-size:13px">Lista de trabajo: cada egreso y traslado lo decide el equipo médico. '
+                          'Plazos propuestos, por acordar en el comité de camas.</p>')
     if inf.alertas:
         partes.append('<h3 style="margin:16px 0 6px;color:#b3261e">Alertas críticas</h3>')
         partes.append(tabla([], [[escape(a["mensaje"]) + (f" ({escape(', '.join(a['camas']))})" if a["camas"] else "")] for a in inf.alertas]))

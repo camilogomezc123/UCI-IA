@@ -76,6 +76,19 @@ class Historial:
         original = next((date.fromisoformat(e) for _, _, e in filas if e), None)
         return Trayectoria(paciente, primer, (fecha - primer).days, listo, original)
 
+    def desde_cuando(self, paciente: str, fecha: date, criterio: str | None = None, barrera: str | None = None) -> date | None:
+        """Primer día de la racha actual (fotos seguidas hasta `fecha`) en que el paciente tuvo ese
+        criterio de ORBIT o esa barrera registrada. None si hoy no la tiene en el historial."""
+        filas = self.con.execute("SELECT fecha, criterio, barreras FROM foto WHERE paciente = ? AND fecha <= ? ORDER BY fecha DESC",
+                                 (paciente, fecha.isoformat())).fetchall()
+        inicio = None
+        for f, crit, bs in filas:
+            cumple = (criterio is None or crit == criterio) and (barrera is None or barrera in (bs or "").split(","))
+            if not cumple:
+                break
+            inicio = date.fromisoformat(f)
+        return inicio
+
     def egresos(self, fecha: date) -> list[dict]:
         """Pacientes que estaban en el tablero anterior y ya no están: egresaron (o se trasladaron)."""
         anterior = self.fecha_anterior(fecha)
