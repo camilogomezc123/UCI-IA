@@ -48,7 +48,15 @@ DIAS_VMI_TRAQUEOSTOMIA = 10
 DIAS_ESTANCIA_PROLONGADA = 14
 
 # Gestión de camas (ilustrativos; los reales por UCI_PARAMETROS).
+# La capacidad NO está confirmada: las fuentes revisadas dan 66 (caso de negocio de ICU
+# Liberation), 68 operativas (Torre) y 74 (censo de ORBIT e inventario). Hasta que la
+# coordinación la confirme, el informe la muestra como dato por confirmar y el censo que la
+# supere se señala, no se corrige. Ver docs/BASE_CONOCIMIENTO.md.
 CAMAS_UCI_TOTAL = 66
+CAPACIDAD_CONFIRMADA = False
+FUENTE_CAPACIDAD = ""  # p. ej. "Resolución de habilitación, corte 2027-01"
+# Camas habilitadas por unidad, {"TORRE B": 20, ...}. Vacío = sin dato (no se valida por unidad).
+CAMAS_POR_UNIDAD: dict = {}
 SOLICITUDES_CAMA_DIA = 14.0  # demanda media diaria de solicitudes de cama UCI
 PROPORCION_SOLICITUDES_ADMITIBLES = 0.7  # parte de las solicitudes que termina en ingreso si hay cama
 DIAS_PACIENTE_ESTANCADO = 7  # "stranded" (NHS)
@@ -57,7 +65,12 @@ SWIFT_UMBRAL_ALTO = 15  # riesgo alto de reingreso a UCI; ajustar con datos loca
 HORA_LIMITE_EGRESO = 16  # egresos después de esta hora se asocian a más mortalidad y reingreso
 
 
+# Verdadero cuando las cifras salen del JSON institucional y no de los valores ilustrativos.
+PARAMETROS_INSTITUCIONALES = False
+
+
 def _cargar_parametros() -> None:
+    global PARAMETROS_INSTITUCIONALES
     ruta = os.environ.get("UCI_PARAMETROS")
     if not ruta:
         return
@@ -66,6 +79,7 @@ def _cargar_parametros() -> None:
     for nombre, valor in valores.items():
         if nombre.isupper() and nombre in globals():
             globals()[nombre] = valor
+    PARAMETROS_INSTITUCIONALES = True
 
 
 _cargar_parametros()

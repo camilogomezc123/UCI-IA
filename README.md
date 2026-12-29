@@ -82,6 +82,7 @@ Los puntajes son reglas a partir de escalas validadas. La estancia y el destino 
 | R15 | Inconsistencia dentro de la entrega (texto libre contra campo, fechas mal digitadas) | Media |
 | R16 | Estancia UCI facturada a paciente en condición piso (riesgo de glosa) | Alta |
 | R17 | Credenciales en el correo de entrega o adjuntos sin leer | Crítica / Media |
+| R18 | Censo incoherente: cama repetida o más pacientes que camas habilitadas (si la capacidad no está confirmada, es un aviso) | Crítica / Media |
 
 Agregar una regla es escribir una función en `uci_control/conciliacion/reglas.py` y sumarla a `REGLAS`.
 
@@ -125,6 +126,10 @@ El modelo por defecto es `claude-opus-5-5` (se cambia con `UCI_MODELO_CLAUDE`). 
 - No se guardan credenciales en el código. Las líneas con contraseñas que lleguen en un correo se descartan y generan una alerta.
 - La carga que se envía a Claude identifica a cada paciente solo por cama y lleva el texto libre depurado. El retiro automático de nombres es una protección adicional, no un reemplazo de no escribirlos en la entrega.
 - Antes de usarlo con datos reales hay que definir con la institución dónde corre, quién accede al informe y cómo se audita, y verificar el tratamiento de datos de salud con la Ley 1581 de 2012.
+
+## Diseño previo y datos por confirmar
+
+El agente toma las reglas del diseño que se hizo antes en ChatGPT: cada dato con su fuente y corte, una fuente que no llegó nunca vale cero, el censo incoherente se rechaza (R18) y cada cifra financiera dice si es costo o facturación. La comparación, los subagentes y las contradicciones por resolver (por ejemplo, 66, 68 o 74 camas) están en [docs/BASE_CONOCIMIENTO.md](docs/BASE_CONOCIMIENTO.md).
 
 ## Pendiente
 

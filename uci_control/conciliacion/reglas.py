@@ -19,6 +19,7 @@ from ..modelos import Categoria, Condicion, Discrepancia, ExpedienteCama, Severi
 @dataclass
 class Contexto:
     fecha: date
+    con_costos: bool = True  # sin archivo de cargos, las reglas de facturación no se evalúan
 
 
 Regla = Callable[[ExpedienteCama, Contexto], Iterable[Discrepancia]]
@@ -185,6 +186,8 @@ def r11_escalas(exp, ctx):
 
 
 def r12_cama_sin_cargo(exp, ctx):
+    if not ctx.con_costos:
+        return
     if not _ocupada(exp):
         return
     if not any(es_cargo_estancia(c) for c in exp.cargos):
@@ -194,6 +197,8 @@ def r12_cama_sin_cargo(exp, ctx):
 
 
 def r13_cargo_sin_cama(exp, ctx):
+    if not ctx.con_costos:
+        return
     if _ocupada(exp):
         return
     estancias = [c for c in exp.cargos if es_cargo_estancia(c)]
@@ -222,6 +227,8 @@ def r15_inconsistencia_interna(exp, ctx):
 
 
 def r16_glosa_pertinencia(exp, ctx):
+    if not ctx.con_costos:
+        return
     if not exp.entrega or exp.entrega.condicion != Condicion.PISO:
         return
     uci = [c for c in exp.cargos if es_estancia_uci(c)]

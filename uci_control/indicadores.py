@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 
 from . import config
+from .coherencia import censo_coherente
 from .conciliacion.motor import ResultadoConciliacion
 from .modelos import Condicion
 
@@ -37,12 +38,18 @@ def calcular(resultado: ResultadoConciliacion) -> dict:
     reglas = Counter(d.regla for d in resultado.discrepancias)
     impacto = lambda regla: sum(d.impacto_cop or 0 for d in resultado.discrepancias if d.regla == regla)
     n_piso = condiciones.get(Condicion.PISO.value, 0)
+    coherente = censo_coherente(resultado.discrepancias)
+    facturacion = (lambda regla: impacto(regla)) if resultado.con_costos else (lambda regla: None)
 
     return {
         "fecha": resultado.fecha.isoformat(),
         "camas_en_censo": len(en_censo),
         "camas_ocupadas": len(ocupadas),
-        "ocupacion_pct": round(100 * len(ocupadas) / len(en_censo), 1) if en_censo else None,
+        # Censo incoherente (R18 crítica): la ocupación no se calcula hasta revisarlo en ORBIT.
+        "censo_coherente": coherente,
+        "ocupacion_pct": round(100 * len(ocupadas) / len(en_censo), 1) if en_censo and coherente else None,
+        "capacidad_configurada": config.CAMAS_UCI_TOTAL,
+        "capacidad_confirmada": config.CAPACIDAD_CONFIRMADA,
         "camas_con_entrega": sum(1 for e in ocupadas if e.entrega),
         "condicion": {c.value: condiciones.get(c.value, 0) for c in Condicion},
         "condicion_piso_pct": round(100 * n_piso / len(ocupadas), 1) if ocupadas else None,
@@ -56,12 +63,23 @@ def calcular(resultado: ResultadoConciliacion) -> dict:
         "discrepancias_por_regla": dict(sorted(reglas.items())),
         "financiero": {
             "costo_estancia_evitable_dia_cop": impacto("R14"),
-            "derecho_cama_sin_cargar_cop": impacto("R12"),
-            "estancia_uci_en_riesgo_de_glosa_cop": impacto("R16"),
+            "derecho_cama_sin_cargar_cop": facturacion("R12"),
+            "estancia_uci_en_riesgo_de_glosa_cop": facturacion("R16"),
             "costo_espera_autorizaciones_cop": impacto("R09"),
+            # Productividad, facturación, ingreso reconocido, recaudo y costo no son intercambiables:
+            # cada cifra dice cuál de ellas es.
+            "naturaleza": {
+                "costo_estancia_evitable_dia_cop": "costo estimado con el promedio por día (no es costo por episodio)",
+                "derecho_cama_sin_cargar_cop": "facturación no registrada, a tarifa de referencia (no es ingreso ni recaudo)",
+                "estancia_uci_en_riesgo_de_glosa_cop": "facturación expuesta a glosa (no es pérdida confirmada)",
+                "costo_espera_autorizaciones_cop": "costo estimado de días de espera",
+            },
+            "fuente_facturacion": "recibida" if resultado.con_costos else "no llegó: cifras de facturación sin calcular",
+            "parametros": "institucionales (UCI_PARAMETROS)" if config.PARAMETROS_INSTITUCIONALES else "ilustrativos",
             "supuestos": (
                 f"Costo día UCI {pesos(config.COSTO_DIA_UCI)} y tarifa de cama {pesos(config.TARIFA_CAMA_UCI)} "
-                "(promedios de la ejecución presupuestal de septiembre; no son costos por episodio)."
+                + ("(parámetros institucionales cargados; promedios, no costos por episodio)." if config.PARAMETROS_INSTITUCIONALES
+                 else "(valores ILUSTRATIVOS del repositorio, no cifras de la institución; no son costos por episodio).")
             ),
         },
     }

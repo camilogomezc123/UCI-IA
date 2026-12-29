@@ -75,7 +75,8 @@ def _mortalidad(p: PacienteTablero) -> Riesgo:
     m = p.sofa_mortalidad
     if m is None:
         return Riesgo("sin dato", 0, ["SOFA sin registrar en ORBIT"])
-    factores.append(f"Mortalidad esperada por SOFA {m:.0%}")
+    # Es la mortalidad publicada para el rango de SOFA, no un modelo calibrado con datos propios.
+    factores.append(f"Mortalidad de referencia por SOFA {m:.0%} (literatura, sin calibrar con datos de la clínica)")
     if p.edad and p.edad >= 80:
         factores.append("80 años o más")
     if p.oncologico:

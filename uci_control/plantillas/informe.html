@@ -165,8 +165,8 @@ function camas(){
 function informe(){
   const i = INFORME.indicadores, f = i.financiero;
   const kpis = [
-    [`${i.camas_ocupadas}/${i.camas_en_censo}`, `camas ocupadas (${i.ocupacion_pct.toLocaleString("es-CO")}%)`],
-    [i.condicion.PISO, `en condición piso (${i.condicion_piso_pct.toLocaleString("es-CO")}%)`],
+    [`${i.camas_ocupadas}/${i.camas_en_censo}`, i.ocupacion_pct != null ? `camas ocupadas (${i.ocupacion_pct.toLocaleString("es-CO")}%)` : "camas ocupadas (censo por revisar: ocupación sin calcular)"],
+    [i.condicion.PISO, `en condición piso (${(i.condicion_piso_pct ?? 0).toLocaleString("es-CO")}%)`],
     [i.ventilacion_invasiva, "con ventilación invasiva"],
     [i.soporte_vasoactivo, "con soporte vasoactivo"],
     [i.discrepancias_por_severidad.critica + i.discrepancias_por_severidad.alta, "discrepancias críticas o altas"],
@@ -176,6 +176,8 @@ function informe(){
   document.getElementById("v-informe").innerHTML = `
     <div class="kpis">${kpis.map(([v,l]) => `<div class="kpi"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("")}</div>
     <div class="resumen"><h2>Resumen</h2><p>${esc(INFORME.resumen)}</p></div>
+    ${(INFORME.datos_por_confirmar || []).length ? `<div class="list"><h2>Datos por confirmar</h2>${INFORME.datos_por_confirmar.map(d => `<p class="sub" style="margin:0">${esc(d)}</p>`).join("")}</div>` : ""}
+    ${(INFORME.fuentes || []).length ? `<div class="list"><h2>Fuentes y corte</h2><p class="sub" style="margin:0">${INFORME.fuentes.map(f => `${esc(f.fuente)}: ${f.registros} ${esc(f.unidad)}, corte ${esc(f.corte || "—")} (${esc(f.estado)})`).join(" · ")}</p></div>` : ""}
     <div class="list"><h2>Alertas críticas</h2>${INFORME.alertas.map(a => `<div class="alert"><span class="tag">${esc(a.nivel)}</span><div>${esc(a.mensaje)}${a.camas.length ? ` <span class="mono">· ${esc(a.camas.join(", "))}</span>` : ""}</div></div>`).join("")}</div>
     <div class="list">
       <div class="toolbar"><h2 style="margin:0">Prioridades del día</h2>

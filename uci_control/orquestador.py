@@ -17,6 +17,7 @@ from . import config, indicadores
 from .indicadores import pesos
 from .conciliacion import ResultadoConciliacion, conciliar
 from .modelos import CargoCosto, EntregaEstacion, ExpedienteCama, RegistroOrbit
+from .pendientes import datos_por_confirmar, fuentes_del_dia
 from .privacidad import limpiar_texto
 
 log = logging.getLogger(__name__)
@@ -46,6 +47,7 @@ ACCION_POR_REGLA = {
     "R15": ("Corregir la entrega de turno", "enfermeria", "hoy"),
     "R16": ("Revisar la pertinencia del cargo de estancia UCI", "facturacion", "hoy"),
     "R17": ("Retirar las credenciales del formato de entrega y cambiarlas", "sistemas", "inmediato"),
+    "R18": ("Revisar el censo en ORBIT y confirmar la capacidad habilitada antes de usar la ocupación", "coordinacion", "antes_10am"),
 }
 
 SISTEMA = """Eres UCI CONTROL AI, el asistente de coordinación médica de una unidad de cuidado intensivo de adultos.
@@ -62,6 +64,11 @@ Reglas:
 - Primero seguridad del paciente, después identidad y aislamientos, después flujo de camas y por último lo financiero.
 - No das órdenes médicas: propones verificaciones y gestiones para que el equipo decida.
 - Las cifras en pesos son estimaciones con promedios de la unidad; preséntalas como tales.
+- Productividad, facturación, ingreso reconocido, recaudo y costo no son intercambiables: nombra cada cifra con la naturaleza que trae en "indicadores.financiero.naturaleza".
+- Un egreso proyectado no es una cama libre: no cuentes como disponible una cama hasta que el egreso esté ejecutado en el censo.
+- Si una fuente no llegó, dilo; nunca la trates como cero. Lo que está en "datos_por_confirmar" se presenta como pendiente, sin suponer un valor.
+- Si "indicadores.censo_coherente" es falso, no calcules ni menciones una ocupación: pide revisar el censo.
+- No liberas camas ni modificas registros en ORBIT o SIIS, no ordenas interconsultas, antibióticos, líquidos, diálisis ni traslados, y no muestras probabilidades de modelos que no estén validados con datos propios.
 - Escribe en español, frases completas y claras."""
 
 ESQUEMA = {
@@ -116,6 +123,8 @@ class InformeDiario:
     verificaciones_datos: list[str]
     generado_con_ia: bool
     observaciones_verificacion: list[str] = field(default_factory=list)
+    fuentes: list[dict] = field(default_factory=list)  # fuente, registros y fecha de corte
+    datos_por_confirmar: list[str] = field(default_factory=list)
 
 
 class Orquestador:
@@ -137,7 +146,14 @@ class Orquestador:
         resultado = conciliar(fecha, censo, entregas, cargos)
         ind = indicadores.calcular(resultado)
         base = priorizar(resultado)
+        fuentes = fuentes_del_dia(fecha, censo, entregas, cargos)
+        ind["datos_por_confirmar"] = datos_por_confirmar(fuentes)
+        informe = self._informe(fecha, ind, resultado, base)
+        informe.fuentes = fuentes
+        informe.datos_por_confirmar = ind["datos_por_confirmar"]
+        return informe
 
+    def _informe(self, fecha, ind, resultado, base) -> InformeDiario:
         if self.usar_ia:
             try:
                 respuesta = self._consultar_claude(resultado, ind)
@@ -304,11 +320,16 @@ def resumen_basico(ind: dict) -> str:
     c = ind["condicion"]
     sev = ind["discrepancias_por_severidad"]
     fin = ind["financiero"]
+    ocupacion = (f"{ind['camas_ocupadas']} de {ind['camas_en_censo']} camas ocupadas ({ind['ocupacion_pct']}%). "
+                 if ind.get("censo_coherente", True) else
+                 f"El censo de ORBIT es incoherente ({ind['camas_ocupadas']} camas ocupadas): la ocupación no se calcula hasta revisarlo. ")
+    derecho = fin["derecho_cama_sin_cargar_cop"]
     return (
-        f"{ind['camas_ocupadas']} de {ind['camas_en_censo']} camas ocupadas ({ind['ocupacion_pct']}%). "
+        ocupacion +
         f"Según enfermería: {c['UCI']} en condición UCI, {c['UCIN']} UCIN y {c['PISO']} en condición piso "
         f"({ind['condicion_piso_pct']}%). {ind['ventilacion_invasiva']} con ventilación invasiva y "
         f"{ind['soporte_vasoactivo']} con soporte vasoactivo. El motor encontró {sev['critica']} discrepancias críticas, "
         f"{sev['alta']} altas, {sev['media']} medias y {sev['baja']} bajas. Estancia evitable estimada del día: "
-        f"{pesos(fin['costo_estancia_evitable_dia_cop'])}; derecho de cama sin cargar: {pesos(fin['derecho_cama_sin_cargar_cop'])}."
+        f"{pesos(fin['costo_estancia_evitable_dia_cop'])}; derecho de cama sin cargar: "
+        + (f"{pesos(derecho)}." if derecho is not None else "sin calcular, porque no llegaron los cargos de facturación.")
     )

@@ -125,7 +125,7 @@ def sugerir(p: PacienteTablero, ev: EvaluacionPaciente | None = None) -> list[Su
     # Pronóstico y cuidado paliativo.
     if ev.mortalidad.puntaje >= 0.5 or (p.oncologico and ev.mortalidad.puntaje >= 0.3):
         add("interconsulta", "Cuidado paliativo", "Conferencia familiar y definición de metas de cuidado",
-            f"Mortalidad esperada por SOFA {ev.mortalidad.puntaje:.0%}" + (" en paciente oncológico" if p.oncologico else ""),
+            f"Mortalidad de referencia por SOFA (literatura) {ev.mortalidad.puntaje:.0%}" + (" en paciente oncológico" if p.oncologico else ""),
             "48h")
 
     # Estancia prolongada.
